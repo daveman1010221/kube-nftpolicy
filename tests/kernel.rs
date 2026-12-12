@@ -107,13 +107,16 @@ fn the_kernel_takes_the_script_and_takes_it_again() {
     let full = script(DEFAULT_TABLE, &ruleset());
     let empty = script(DEFAULT_TABLE, &Ruleset::default());
     let both = format!("{full}{empty}{full}");
+    // nft at all, before the script: where even a listing cannot run (no user namespaces, no nft, or no netfilter
+    // netlink, as under QEMU's user-mode emulation of another architecture), there is no kernel here to judge the
+    // script by. Where it can, the script is judged.
+    match in_netns("", &["nft list ruleset"]) {
+        None => return eprintln!("skipped: unshare could not run"),
+        Some((false, text)) => return eprintln!("skipped: nft cannot reach a kernel here: {text}"),
+        Some((true, _)) => {}
+    }
     match in_netns(&both, &["nft -f - && nft list table ip kube_nftpolicy"]) {
         None => eprintln!("skipped: unshare could not run"),
-        Some((false, text))
-            if text.contains("Operation not permitted") || text.contains("not found") =>
-        {
-            eprintln!("skipped: {text}")
-        }
         Some((ok, text)) => {
             assert!(
                 ok,
