@@ -20,9 +20,19 @@ kube = { version = "3.1.0", default-features = false, features = ["client", "rus
 tokio = { version = "1.49.0", features = ["macros", "rt-multi-thread", "process", "io-util", "time", "signal", "sync"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.22", features = ["std", "env-filter"] }
+# A key the node's custodian holds, where the kubeconfig names its slot (src/custodian.rs): its client, and the parts
+# kube's own client is made of, put together with the custodian's TLS. Each is one kube already depends on.
+custodian = { git = "https://github.com/daveman1010221/custodian", default-features = false, features = ["rustls"] }
+base64 = "0.22"
+hyper-rustls = { version = "0.27", default-features = false, features = ["http1"] }
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }
+rustls = { version = "0.23", default-features = false, features = ["std"] }
+secrecy = "0.10"
+tower = { version = "0.5", features = ["util"] }
 
 [dev-dependencies]
 proptest = "1.10.0"
+tempfile = "3"
 
 [profile.release]
 lto = true

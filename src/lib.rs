@@ -6,6 +6,7 @@
 //! it.
 
 pub mod compile;
+pub mod custodian;
 pub mod disjoint;
 pub mod kube;
 pub mod model;

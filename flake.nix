@@ -17,7 +17,11 @@
           pname = "kube-nftpolicy";
           inherit version;
           src = pkgs.lib.cleanSource ./.;
-          cargoLock.lockFile = ./Cargo.lock;
+          cargoLock = {
+            lockFile = ./Cargo.lock;
+            # The custodian's client (src/custodian.rs), from its repository.
+            outputHashes."custodian-0.1.0" = "sha256-U/1cQozwkSCFm05bmiANr/KXgC4ULKGUvQK9s5xsfug=";
+          };
           nativeBuildInputs = [ pkgs.makeWrapper ];
           # The kernel test applies the script in a network namespace of its own; the build sandbox has no `unshare`,
           # and the test says it skipped.

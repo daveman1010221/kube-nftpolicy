@@ -61,7 +61,11 @@ async fn main() -> anyhow::Result<()> {
         }
         None => kube::Config::infer().await?,
     };
-    let client = kube::Client::try_from(config)?;
+    // A key held by the node's custodian rather than given: the client signs through it (src/custodian.rs).
+    let client = match kube_nftpolicy::custodian::slot(&config) {
+        Some(slot) => kube_nftpolicy::custodian::client(config, &slot)?,
+        None => kube::Client::try_from(config)?,
+    };
     let pod_ranges = pod_ranges(&client, &node_name, &args.pod_cidrs).await?;
     if args.print {
         let cluster = snapshot(client).await?;
